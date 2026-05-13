@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Secure Login System</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#050816;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    overflow:hidden;
+}
+
+.container{
+    width:420px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid #00ffee;
+    border-radius:25px;
+    padding:35px;
+    backdrop-filter:blur(20px);
+    box-shadow:
+    0 0 20px #00ffee,
+    0 0 70px rgba(0,255,255,.3);
+    animation:glow 2s infinite alternate;
+}
+
+@keyframes glow{
+    from{
+        box-shadow:0 0 20px #00ffee;
+    }
+    to{
+        box-shadow:
+        0 0 40px #00ffee,
+        0 0 80px #00ffee;
+    }
+}
+
+h1{
+    text-align:center;
+    color:#00ffee;
+    margin-bottom:25px;
+    text-shadow:0 0 15px #00ffee;
+}
+
+.tabs{
+    display:flex;
+    margin-bottom:20px;
+}
+
+.tab{
+    flex:1;
+    text-align:center;
+    padding:12px;
+    cursor:pointer;
+    border-radius:12px;
+    color:#00ffee;
+    border:1px solid #00ffee;
+}
+
+.active{
+    background:#00ffee;
+    color:black;
+}
+
+.form{
+    display:none;
+}
+
+.form.active-form{
+    display:block;
+}
+
+input{
+    width:100%;
+    margin:12px 0;
+    padding:14px;
+    border-radius:12px;
+    border:2px solid #00ffee;
+    background:#0a1120;
+    color:#00ffee;
+    outline:none;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:#00ffee;
+    color:black;
+    font-size:17px;
+    cursor:pointer;
+    margin-top:10px;
+    box-shadow:0 0 20px #00ffee;
+}
+
+button:hover{
+    transform:scale(1.03);
+}
+
+#message{
+    text-align:center;
+    margin-top:18px;
+    font-weight:bold;
+}
+
+.success{
+    color:#00ff88;
+}
+
+.error{
+    color:#ff4d4d;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Secure Login</h1>
+
+<div class="tabs">
+<div class="tab active"
+onclick="showForm('login')">
+Login
+</div>
+
+<div class="tab"
+onclick="showForm('register')">
+Register
+</div>
+</div>
+
+<div id="login"
+class="form active-form">
+
+<input type="text"
+id="loginUser"
+placeholder="Username">
+
+<input type="password"
+id="loginPass"
+placeholder="Password">
+
+<button onclick="login()">
+Login
+</button>
+</div>
+
+<div id="register"
+class="form">
+
+<input type="text"
+id="regUser"
+placeholder="Create Username">
+
+<input type="password"
+id="regPass"
+placeholder="Create Password">
+
+<button onclick="register()">
+Register
+</button>
+</div>
+
+<div id="message"></div>
+
+</div>
+
+<script>
+function showForm(type){
+
+document.querySelectorAll(".form")
+.forEach(f=>f.classList
+.remove("active-form"));
+
+document.querySelectorAll(".tab")
+.forEach(t=>t.classList
+.remove("active"));
+
+document.getElementById(type)
+.classList.add("active-form");
+
+event.target.classList
+.add("active");
+}
+
+function register(){
+
+let username=
+document.getElementById(
+"regUser").value;
+
+let password=
+document.getElementById(
+"regPass").value;
+
+let msg=
+document.getElementById(
+"message");
+
+if(username===""||
+password===""){
+msg.innerHTML=
+"Enter all fields";
+msg.className="error";
+return;
+}
+
+localStorage.setItem(
+"user",username);
+
+localStorage.setItem(
+"pass",password);
+
+msg.innerHTML=
+"Registration Successful";
+
+msg.className=
+"success";
+}
+
+function login(){
+
+let username=
+document.getElementById(
+"loginUser").value;
+
+let password=
+document.getElementById(
+"loginPass").value;
+
+let savedUser=
+localStorage.getItem(
+"user");
+
+let savedPass=
+localStorage.getItem(
+"pass");
+
+let msg=
+document.getElementById(
+"message");
+
+let sqlWords=[
+"select","drop",
+"delete","insert",
+"or 1=1","--"
+];
+
+for(let word of sqlWords){
+if(username.toLowerCase()
+.includes(word)){
+msg.innerHTML=
+"SQL Injection Attempt Detected!";
+msg.className=
+"error";
+return;
+}
+}
+
+if(username===savedUser
+&& password===savedPass){
+
+msg.innerHTML=
+"Login Successful";
+
+msg.className=
+"success";
+
+sessionStorage.setItem(
+"loggedIn","true");
+
+}
+else{
+
+msg.innerHTML=
+"Invalid Credentials";
+
+msg.className=
+"error";
+}
+}
+</script>
+
+</body>
+</html>
